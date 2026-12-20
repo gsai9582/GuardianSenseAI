@@ -5,10 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: guardiansense-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -26,8 +29,17 @@ jobs:
           ./source/GuardianSenseAI/setup.ps1 -Target "$PWD/build"
       - name: Build web app
         working-directory: build/guardiansense/guardiansense_flutter
-        run: flutter build web --dart-define=SERVER_URL=https://guardiansense-ai.api.serverpod.space/
+        run: flutter build web --base-href / --output ../guardiansense_server/web/app --dart-define=SERVER_URL=https://guardiansense-ai.api.serverpod.space/
       - uses: actions/upload-artifact@v4
         with:
           name: guardiansense-web
-          path: build/guardiansense/guardiansense_flutter/build/web
+          path: build/guardiansense/guardiansense_server/web/app
+      - name: Deploy tested app to Serverpod Cloud
+        if: ${{ env.DEPLOY_TOKEN != '' }}
+        env:
+          DEPLOY_TOKEN: ${{ secrets.SERVERPOD_CLOUD_TOKEN }}
+        uses: serverpod/serverpod_cloud_deploy@v1
+        with:
+          token: ${{ secrets.SERVERPOD_CLOUD_TOKEN }}
+          project_id: guardiansense-ai
+          project_dir: build/guardiansense/guardiansense_server
