@@ -17,7 +17,7 @@ This is a source overlay plus a scaffold script for Serverpod 4. The official CL
 - Flutter + Riverpod, sensors_plus, geolocator.
 - Serverpod typed endpoints and PostgreSQL for durable circles and incidents.
 - Access keys are randomly generated and hashed in the database. Owner can rotate the guardian key. Keep keys private. Keys remain in memory; save the owner recovery key privately before leaving. Restore owner access by entering that key, which rotates the guardian key. Add secure storage before wider use.
-- Incident updates sync via 3-second polling. Guidance is deterministic based on trigger and whether location is available. No claims of trained AI, Gnani integration, or automatic emergency dispatch. Optional next enhancement: server-side Gnani conversational agent with opt-in, verified credentials, and human confirmation.
+- Incident updates sync via 3-second polling. Guidance is deterministic based on trigger and whether location is available. Optional Gnani Prisma speech-to-text integration accepts a user-selected short WAV clip, with explicit consent and manual review before an SOS countdown. Configure GNANI_API_KEY as a protected server environment variable. Audio is not stored by this application. This feature requires cloud verification; no automatic emergency dispatch.
 - A practice alert never sends real GPS. Foreground motion only; GPS is shared only when explicitly enabled and SOS sends successfully. This is an experimental prototype, not a dependable emergency service.
 
 ## Deployment
