@@ -1,0 +1,33 @@
+name: GuardianSense build and test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install Serverpod CLI
+        run: |
+          flutter --version
+          dart install serverpod_cli
+          echo "$HOME/.local/state/Dart/install/bin" >> "$GITHUB_PATH"
+      - name: Generate, analyze, and test
+        shell: pwsh
+        run: |
+          Expand-Archive GuardianSenseAI_Source.zip -DestinationPath source
+          ./source/GuardianSenseAI/setup.ps1 -Target "$PWD/build"
+      - name: Build web app
+        working-directory: build/guardiansense/guardiansense_flutter
+        run: flutter build web --dart-define=SERVER_URL=https://guardiansense-ai.api.serverpod.space/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardiansense-web
+          path: build/guardiansense/guardiansense_flutter/build/web
